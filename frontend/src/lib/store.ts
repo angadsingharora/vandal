@@ -316,8 +316,13 @@ export const useWarRoom = create<WarRoom>()((set, get) => {
         if (err instanceof ApiError && err.status === 404 && /^no run /.test(err.message) && get().ready) {
           // The backend keeps runs in memory: after a restart the tab's run is gone. Start over on
           // a fresh one rather than leaving every button failing with "no run".
-          const policy = get().tabs.find((t) => t.kind === "live")?.policy ?? "v0";
-          await recover(policy);
+          // A policy applied before the restart may be gone with the runs: ask before using it.
+          const was = get().tabs.find((t) => t.kind === "live")?.policy ?? "v0";
+          const known = await api()
+            .policies()
+            .then((ps) => ps.some((p) => p.name === was))
+            .catch(() => false);
+          await recover(known ? was : "v0");
           return;
         }
         set({ error: err instanceof Error ? err.message : String(err) });
@@ -842,8 +847,16 @@ export const useWarRoom = create<WarRoom>()((set, get) => {
       const patch = get().patch;
       if (!patch) return;
       await a.applyPolicy(patch.version);
-      set({ patch: { ...patch, status: "applied" }, appliedPolicy: patch.version, policies: await a.policies() });
+      // the API switches this client's live run to the new policy in place: the tab says so too
+      set((s) => ({
+        patch: { ...patch, status: "applied" },
+        appliedPolicy: patch.version,
+        tabs: s.tabs.map((t) => (t.kind === "live" ? { ...t, policy: patch.version } : t)),
+      }));
+      set({ policies: await a.policies() });
       await get().loadApprovals();
+      // the live run is now under the new policy; say so wherever its summary shows
+      await get().refresh();
       await get().setStage("enforce");
     }),
 

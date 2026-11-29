@@ -13,6 +13,7 @@ from vandal.contracts.entities import Actor
 from vandal.guard import patterns
 from vandal.guard.approvals import InboxError
 from vandal.guard.explain import explain_safely
+from vandal.guard.gate import Gate
 from vandal.synth.templates import Policy
 from vandal.twin.flows import DecideArgs
 
@@ -123,7 +124,8 @@ def decide_patch(request: Request, patch_id: str, body: Decision) -> dict[str, A
 
 @router.post("/policies/{version}/apply")
 def apply_policy(request: Request, version: str) -> dict[str, Any]:
-    """Applies only a patch a second person approved in the inbox; new runs can then use it."""
+    """Applies only a patch a second person approved in the inbox. New runs can then use it,
+    and the caller's live runs are under it from the next action on."""
     reg = deps.registry(request)
     req = _inbox_call(reg.inbox.apply, version)
     reg.applied[version] = req.policy
@@ -132,7 +134,22 @@ def apply_policy(request: Request, version: str) -> dict[str, Any]:
             req.policy,
             approval={"patch": req.id, "by": req.decided_by, "submitted_by": req.submitted_by},
         )
-    return {"applied": version, "patch": req.id, "approved_by": req.decided_by}
+    # Applying is the moment Guard starts enforcing it: the caller's live runs switch to the new
+    # policy in place, so the books, the verdict feed and any connected agent carry on under
+    # it. A bare call (no client) names no runs of its own, and switches none.
+    switched: list[str] = []
+    owner = deps.client(request)
+    if owner is not None:
+        for handle in reg.runs_of(owner):
+            if handle.kind != "operate" or handle.policy.version == req.policy.version:
+                continue
+            with handle.lock:
+                # the gated tools hold this gate: swap what it checks, not the gate
+                handle.sandbox.gate.checks = Gate(req.policy.checks(handle.sandbox.profile)).checks
+                handle.sandbox.policy = req.policy
+                handle.policy = req.policy
+            switched.append(handle.id)
+    return {"applied": version, "patch": req.id, "approved_by": req.decided_by, "runs": switched}
 
 
 @router.get("/explain/{entity_type}/{entity_id}")

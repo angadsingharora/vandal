@@ -5,6 +5,24 @@
 
 export const SHADOW_COLUMNS = "kind,vendor,number,amount,po,po_amount,received,channel,sender,routing,account,contact_name,contact_email,contact_phone,method,ref";
 
+/** A month as most systems export it: bills and payments, no record of any vendor's details
+ * changing. Each payment says which account it went to, and that is enough: Northgate Elevator
+ * is paid at a new account in its third payment. None of these vendors is the demo company's. */
+export const PAYMENTS_SAMPLE = `Vendor Name,Invoice #,Amount,Transaction Type,Account Number
+Northgate Elevator,NE-4401,6200.00,Bill,
+Northgate Elevator,NE-4401,,Bill Payment,****4410
+Clearwater Pool Supply,CW-118,840.00,Bill,
+Clearwater Pool Supply,CW-118,,Bill Payment,****2093
+Northgate Elevator,NE-4415,6200.00,Bill,
+Northgate Elevator,NE-4415,,Bill Payment,****4410
+Ridgeline Roofing,RR-0932,14800.00,Bill,
+Ridgeline Roofing,RR-0932,,Bill Payment,****7718
+Northgate Elevator,NE-4432,18650.00,Bill,
+Northgate Elevator,NE-4432,,Bill Payment,****7766
+Clearwater Pool Supply,CW-131,910.00,Bill,
+Clearwater Pool Supply,CW-131,,Bill Payment,****2093
+`;
+
 export const SHADOW_SAMPLE = `${SHADOW_COLUMNS}
 bill,Harbor Point Construction,HPC-3104,18450.00,PO-7731,,,,,,,,,,,row-1
 payment,,HPC-3104,,,,,,,,,,,,,row-2

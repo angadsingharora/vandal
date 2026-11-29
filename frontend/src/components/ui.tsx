@@ -24,8 +24,11 @@ export function Panel({
     <section className={cx("flex h-full min-h-0 min-w-0 flex-col bg-panel", className)}>
       <header className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3">
         {tag}
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-dim">{title}</h2>
-        <div className="ml-auto flex items-center gap-1.5">{actions}</div>
+        {/* a long title gives way to the actions instead of wrapping over the panel below */}
+        <h2 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-dim" title={typeof title === "string" ? title : undefined}>
+          {title}
+        </h2>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>
       </header>
       <div className={cx("min-h-0 flex-1 overflow-auto", bodyClass)}>{children}</div>
     </section>

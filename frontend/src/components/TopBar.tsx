@@ -161,6 +161,11 @@ export function PageNav() {
   const ready = useWarRoom((s) => s.ready);
   const busy = useWarRoom((s) => s.search.phase === "running" || s.synth.phase === "running" || s.verify.phase === "running" || s.diagnosis.phase === "running");
   const running = loop.phase === "running";
+  // the bar describes the run in focus, which after an attack is a clone under the old policy
+  const onClone = useWarRoom((s) => s.focusRunId != null && s.focusRunId !== s.liveRunId);
+  const applied = useWarRoom((s) => s.appliedPolicy);
+  // once the fix is applied, "waiting for your approval" is no longer true
+  const note = loop.phase === "done" && applied ? `${applied} is enforced.` : loop.note;
   return (
     <nav aria-label="Pages" className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line bg-bg px-4 py-1.5">
       {(["blue", "red"] as const).map((side) => (
@@ -199,10 +204,11 @@ export function PageNav() {
         >
           {running ? LOOP_DOING[loop.step ?? "attack"] : "Find and fix a gap"}
         </Button>
-        {!running && loop.note && <span className={cx("min-w-0 truncate text-[11px]", loop.phase === "failed" ? "text-warn" : "text-dim")}>{loop.note}</span>}
+        {!running && note && <span className={cx("min-w-0 truncate text-[11px]", loop.phase === "failed" ? "text-warn" : "text-dim")}>{note}</span>}
       </div>
       {summary && (
         <p className="ml-auto min-w-0 truncate text-[11px] text-dim" title="The run being worked on: company, policy, seed">
+          {onClone && <span title="A clone of the books made to replay an attack. The live run is under Guard's tabs.">attack clone · </span>}
           <span className="font-semibold text-ink">{summary.company}</span> · <span className="num">{summary.policy}</span> · seed{" "}
           <span className="num">{summary.seed}</span>
           {ws.profile !== summary.profile && <span className="text-warn"> · settings changed: start a new run to apply</span>}

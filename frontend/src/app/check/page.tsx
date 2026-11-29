@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getApi, type VandalApi } from "@/lib/api";
-import { SHADOW_SAMPLE } from "@/lib/shadowSample";
+import { PAYMENTS_SAMPLE, SHADOW_SAMPLE } from "@/lib/shadowSample";
 import type { ShadowMapping, ShadowReport } from "@/lib/types";
 import { finding, KIND_TEXT, ShadowReportBody } from "@/components/ShadowReportBody";
 import { linkClass, SiteFooter, SiteHeader } from "@/components/site/SiteShell";
@@ -44,7 +44,7 @@ export default function CheckPage() {
   const [api, setApi] = useState<VandalApi | null>(null);
   const [slow, setSlow] = useState(false);
   const [down, setDown] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"sample" | "own" | null>(null);
+  const [busy, setBusy] = useState<"sample" | "payments" | "own" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ShadowReport | null>(null);
   const [own, setOwn] = useState<{ name: string; csv: string } | null>(null);
@@ -63,7 +63,7 @@ export default function CheckPage() {
     };
   }, []);
 
-  const run = async (which: "sample" | "own", csv: string) => {
+  const run = async (which: "sample" | "payments" | "own", csv: string) => {
     if (!api) return;
     setBusy(which);
     setError(null);
@@ -72,7 +72,7 @@ export default function CheckPage() {
       const runId = await baseline(api);
       // The sample's vendors are the demo company's; a file of your own brings its own.
       // `enroll` goes only with an upload, so the sample still runs against an API from before it.
-      setReport(await api.shadow(runId, { csv, compare: AFTER, ...(which === "own" ? { enroll: true } : {}) }));
+      setReport(await api.shadow(runId, { csv, compare: AFTER, ...(which === "sample" ? {} : { enroll: true }) }));
       setTimeout(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -121,6 +121,13 @@ export default function CheckPage() {
               <Button tone="blue" onClick={() => void run("sample", SHADOW_SAMPLE)} busy={busy === "sample"} disabled={!api || busy !== null} className="mt-5 h-11 px-6 text-sm font-semibold">
                 Run the sample month
               </Button>
+              <p className="mt-4 text-xs leading-relaxed text-dim">
+                Most exports have no record of a bank change.{" "}
+                <button type="button" onClick={() => void run("payments", PAYMENTS_SAMPLE)} disabled={!api || busy !== null} className={`${linkClass} disabled:opacity-50`}>
+                  {busy === "payments" ? "Running…" : "Run a payments-only month"}
+                </button>{" "}
+                to see what Vandal finds from where each payment went.
+              </p>
             </section>
 
             <section className="bg-panel p-6">
@@ -203,7 +210,7 @@ export default function CheckPage() {
                 {report.enrolled && report.enrolled.length > 0 && (
                   <>
                     {" "}
-                    {report.enrolled.length} {report.enrolled.length === 1 ? "vendor was" : "vendors were"} read from your file and treated as on file, with a
+                    {report.enrolled.length} {report.enrolled.length === 1 ? "vendor was" : "vendors were"} read from the file and treated as on file, with a
                     verified account, before the month began.
                   </>
                 )}

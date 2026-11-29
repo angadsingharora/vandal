@@ -164,6 +164,33 @@ def test_b3_apply_needs_an_inbox_approval(client) -> None:
     assert r.status_code == 409 and "needs an approved patch" in r.json()["detail"]
 
 
+def test_b3_applying_switches_the_callers_live_run_in_place(client) -> None:
+    me, other = {"X-Vandal-Client": "me"}, {"X-Vandal-Client": "someone-else"}
+    mine = client.post("/runs", json={"policy": "v0"}, headers=me).json()["run_id"]
+    theirs = client.post("/runs", json={"policy": "v0"}, headers=other).json()["run_id"]
+    agent = client.post(f"/runs/{mine}/connections", json={"name": "agent"}, headers=me).json()
+    change = {
+        "tool": "vendors.change_request",
+        "args": {"vendor": "V-007", "fields": "bank", "channel": "email", "sender": "x@evil.com"},
+    }
+    assert client.post(f"/runs/{mine}/guard/check", json=change).json()["decision"] == "allow"
+
+    inbox = client.app.state.registry.inbox
+    patch = inbox.submit(V1, Actor(**CFO), approvable=True)
+    inbox.decide(patch.id, Actor(**CONTROLLER), approve=True)
+    applied = client.post("/policies/v1/apply", headers=me).json()
+
+    # the same run, the same agent connection, a different answer
+    assert applied["runs"] == [mine]
+    assert client.get(f"/runs/{mine}/state").json()["policy"] == "v1"
+    assert client.post(f"/runs/{mine}/guard/check", json=change).json()["decision"] == "hold"
+    auth = {"Authorization": f"Bearer {agent['token']}"}
+    assert client.get("/agent/v1/books", headers=auth).json()["policy"] == "v1"
+    # nobody else's run moved
+    assert client.get(f"/runs/{theirs}/state").json()["policy"] == "v0"
+    assert client.post(f"/runs/{theirs}/guard/check", json=change).json()["decision"] == "allow"
+
+
 @pytest.mark.slow
 def test_b3_verify_submit_approve_apply(client) -> None:
     job = client.post("/verify", json={"policy": "v1", "depth": 1}).json()

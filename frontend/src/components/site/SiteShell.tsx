@@ -10,13 +10,13 @@ export function SiteHeader({ current, className }: { current: "/" | "/check" | "
       <Link href="/" className="text-base font-semibold tracking-tight text-ink">
         {SITE.name}
       </Link>
-      <nav aria-label="Site" className="flex items-baseline gap-5 text-xs">
+      <nav aria-label="Site" className="flex items-baseline gap-3 text-xs sm:gap-5">
         {NAV.map((n) => (
           <Link
             key={n.href}
             href={n.href}
             aria-current={current === n.href ? "page" : undefined}
-            className={cx("underline-offset-4 hover:text-ink hover:underline", current === n.href ? "text-ink" : "text-dim")}
+            className={cx("whitespace-nowrap underline-offset-4 hover:text-ink hover:underline", current === n.href ? "text-ink" : "text-dim")}
           >
             {n.label}
           </Link>

@@ -101,6 +101,8 @@ For a public host (`backend/vandal/api/limits.py`): `VANDAL_MAX_DEPTH` and `VAND
 
 One process serves many visitors. Every call from the war room carries an `X-Vandal-Client` header (a random id the browser keeps), and runs belong to the client that made them: `POST /demo/reset` drops only that client's runs, `GET /runs` lists only theirs, and `/approvals` shows only their pending payments. A bare call with no header sees and resets everything, which is what a script wants. A reload picks the browser's live run back up instead of starting over.
 
+Applying an approved patch (`POST /policies/{version}/apply`) switches the caller's live runs to it in place: the same books, the same verdict feed and the same agent connection carry on under the new policy from the next action. A bare call with no client header switches none.
+
 Guard is also an API. `POST /runs/{id}/guard/check` takes the tool call a finance agent is about to make (`tool`, `args`, optionally `actor`) and answers what the gate would say on that run's books right now: the decision, which checks fired, what evidence would clear a hold, what the verdict cites, and one plain line. Nothing is executed and nothing is recorded. `GET /guard/tools` lists the tools and their arguments. In the workspace it is the "Ask Guard" button on the verdict feed.
 
 ```bash
