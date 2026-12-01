@@ -1,1 +1,0 @@
-"""RED: adversarial search."""
