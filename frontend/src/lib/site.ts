@@ -3,9 +3,9 @@
 export const SITE = {
   name: "Vandal",
   tagline: "Attack scenarios for AI agents that move money",
-  headline: "Attack scenarios for AI agents that move money.",
+  headline: "We rob AI agents. On paper, so nobody does it for real.",
   /** The one-paragraph answer to "what is it". */
-  what: "We are building a way to generate fraud scenarios for finance agents: sequences where every step looks valid and the money still ends up in the wrong account. Each scenario is checked against a ledger, so the outcome is a fact in the records.",
+  what: "Vandal generates the fraud that gets past an agent's rules without breaking one. Every heist is proven in the books.",
   /** Who it is for, one line each. */
   who: [
     "Teams that certify or audit AI agents and need finance scenarios to test them on.",
