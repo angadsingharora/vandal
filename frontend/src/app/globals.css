@@ -1,24 +1,15 @@
 @import "tailwindcss";
 
-/* Palette: light, neutral, and quiet, with one meaning per color. Red is Vandal Strike, blue is
-   Vandal Guard; green, amber and violet are verdict tones. Surfaces step from the page (bg)
-   to a panel (white) to a raised control; one hairline (line) separates everything. */
+/* Palette: light, neutral and quiet. Red is the brand; blue marks links and focus. */
 @theme {
   --color-bg: #f6f6f7;
-  --color-panel: #ffffff;
-  --color-raised: #f0f1f3;
   --color-line: #e4e6ea;
   --color-ink: #16181d;
   --color-dim: #5d6472;
   --color-faint: #959ca9;
   --color-red: #d14343;
   --color-blue: #2f6be0;
-  --color-ok: #1f9a68;
-  --color-warn: #b97a12;
-  --color-esc: #7550d4;
-  --color-bad: #d14343;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html,
@@ -30,143 +21,11 @@ body {
 
 body {
   font-family: var(--font-sans);
-  font-size: 13px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-blue);
-  outline-offset: 1px;
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line) transparent;
-}
-
-.num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
-}
-.live-dot {
-  animation: pulse-dot 1.2s ease-in-out infinite;
-}
-
-/* The nudge: a soft ring that breathes around the one thing to click next (the demo only). */
-@keyframes nudge-ring {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--nudge) 45%, transparent); }
-  70% { box-shadow: 0 0 0 6px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
-.nudge {
-  --nudge: var(--color-blue);
-  animation: nudge-ring 1.8s ease-out infinite;
-}
-.nudge-red { --nudge: var(--color-red); }
-
-/* The reveal: new information rises in, with no glow. */
-@keyframes reveal-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-.reveal {
-  animation: reveal-in 0.35s ease-out both;
-}
-
-/* Done with: what the current step no longer needs steps back. */
-.quiet {
-  opacity: 0.6;
-  transition: opacity 0.3s ease;
-}
-.quiet:hover,
-.quiet:focus-within {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-dot, .nudge { animation: none; }
-  .reveal { animation-duration: 1ms; }
-}
-
-/* Landing page: each block rises in, staggered by an inline animation-delay. */
-@keyframes rise-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-.rise {
-  animation: rise-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .rise { animation: none; }
-}
-
-/* The landing page is the first paint (no fade-in); it fades out before it unmounts. */
-@keyframes welcome-out { from { opacity: 1; } to { opacity: 0; } }
-.welcome-leave { animation: welcome-out 200ms ease-in both; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) {
-  .welcome-leave { animation-duration: 1ms; }
-}
-
-/* Evidence: a scanline sweeps the intercepted message while its tells are pulled out. */
-.es-scanline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -2px;
-  height: 1px;
-  background: var(--color-red);
-  animation: es-sweep 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  pointer-events: none;
-}
-@keyframes es-sweep {
-  0% { top: -2px; opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { top: 100%; opacity: 0; }
-}
-.es-mark {
-  background: transparent;
-  color: inherit;
-  transition: color 0.3s, box-shadow 0.3s;
-}
-.es-mark.on {
-  color: var(--color-red);
-  box-shadow: inset 0 -1px 0 var(--color-red);
-}
-.es-forged {
-  font-weight: 600;
-  color: var(--color-red);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.es-finding {
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-.es-finding.off {
-  opacity: 0;
-  transform: translateY(4px);
-}
-.es-finding.on {
-  opacity: 1;
-  transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .es-scanline { animation: none; display: none; }
-  .es-finding, .es-mark { transition: none; }
-}
-
-/* The evidence report prints as a document: white page, no chrome, no page breaks inside a section. */
-@media print {
-  body {
-    background: #fff;
-  }
-  .print\:hidden {
-    display: none !important;
-  }
+  outline-offset: 2px;
 }
