@@ -7,6 +7,6 @@ export const SITE = {
   /** The one-sentence answer to "what is it". */
   what: "Vandal builds attack scenarios for AI agents that move money.",
   url: "https://usevandal.vercel.app",
-  /** Where a conversation starts. Set in one place so it is easy to change. */
-  email: "angadsingharora@gmail.com",
+  /** Where a conversation starts, in the order shown. Set in one place so it is easy to change. */
+  emails: ["angadsingharora@gmail.com", "mohithramn@gmail.com"],
 } as const;
